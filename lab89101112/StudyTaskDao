@@ -1,0 +1,147 @@
+package com.example.studyplanner
+
+import androidx.room.EntityDeleteOrUpdateAdapter
+import androidx.room.EntityInsertAdapter
+import androidx.room.RoomDatabase
+import androidx.room.coroutines.createFlow
+import androidx.room.util.getColumnIndexOrThrow
+import androidx.room.util.performSuspending
+import androidx.sqlite.SQLiteStatement
+import javax.`annotation`.processing.Generated
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlin.Suppress
+import kotlin.Unit
+import kotlin.collections.List
+import kotlin.collections.MutableList
+import kotlin.collections.mutableListOf
+import kotlin.reflect.KClass
+import kotlinx.coroutines.flow.Flow
+
+@Generated(value = ["androidx.room.RoomProcessor"])
+@Suppress(names = ["UNCHECKED_CAST", "DEPRECATION", "REDUNDANT_PROJECTION", "REMOVAL"])
+public class StudyTaskDao_Impl(
+  __db: RoomDatabase,
+) : StudyTaskDao {
+  private val __db: RoomDatabase
+
+  private val __insertAdapterOfStudyTask: EntityInsertAdapter<StudyTask>
+
+  private val __deleteAdapterOfStudyTask: EntityDeleteOrUpdateAdapter<StudyTask>
+
+  private val __updateAdapterOfStudyTask: EntityDeleteOrUpdateAdapter<StudyTask>
+  init {
+    this.__db = __db
+    this.__insertAdapterOfStudyTask = object : EntityInsertAdapter<StudyTask>() {
+      protected override fun createQuery(): String = "INSERT OR ABORT INTO `study_tasks` (`id`,`title`,`course`,`is_done`) VALUES (nullif(?, 0),?,?,?)"
+
+      protected override fun bind(statement: SQLiteStatement, entity: StudyTask) {
+        statement.bindLong(1, entity.id.toLong())
+        statement.bindText(2, entity.title)
+        statement.bindText(3, entity.course)
+        val _tmp: Int = if (entity.isDone) 1 else 0
+        statement.bindLong(4, _tmp.toLong())
+      }
+    }
+    this.__deleteAdapterOfStudyTask = object : EntityDeleteOrUpdateAdapter<StudyTask>() {
+      protected override fun createQuery(): String = "DELETE FROM `study_tasks` WHERE `id` = ?"
+
+      protected override fun bind(statement: SQLiteStatement, entity: StudyTask) {
+        statement.bindLong(1, entity.id.toLong())
+      }
+    }
+    this.__updateAdapterOfStudyTask = object : EntityDeleteOrUpdateAdapter<StudyTask>() {
+      protected override fun createQuery(): String = "UPDATE OR ABORT `study_tasks` SET `id` = ?,`title` = ?,`course` = ?,`is_done` = ? WHERE `id` = ?"
+
+      protected override fun bind(statement: SQLiteStatement, entity: StudyTask) {
+        statement.bindLong(1, entity.id.toLong())
+        statement.bindText(2, entity.title)
+        statement.bindText(3, entity.course)
+        val _tmp: Int = if (entity.isDone) 1 else 0
+        statement.bindLong(4, _tmp.toLong())
+        statement.bindLong(5, entity.id.toLong())
+      }
+    }
+  }
+
+  public override suspend fun insert(task: StudyTask): Unit = performSuspending(__db, false, true) { _connection ->
+    __insertAdapterOfStudyTask.insert(_connection, task)
+  }
+
+  public override suspend fun delete(task: StudyTask): Unit = performSuspending(__db, false, true) { _connection ->
+    __deleteAdapterOfStudyTask.handle(_connection, task)
+  }
+
+  public override suspend fun update(task: StudyTask): Unit = performSuspending(__db, false, true) { _connection ->
+    __updateAdapterOfStudyTask.handle(_connection, task)
+  }
+
+  public override fun getAllTasks(): Flow<List<StudyTask>> {
+    val _sql: String = "SELECT * FROM study_tasks ORDER BY id"
+    return createFlow(__db, false, arrayOf("study_tasks")) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        val _columnIndexOfId: Int = getColumnIndexOrThrow(_stmt, "id")
+        val _columnIndexOfTitle: Int = getColumnIndexOrThrow(_stmt, "title")
+        val _columnIndexOfCourse: Int = getColumnIndexOrThrow(_stmt, "course")
+        val _columnIndexOfIsDone: Int = getColumnIndexOrThrow(_stmt, "is_done")
+        val _result: MutableList<StudyTask> = mutableListOf()
+        while (_stmt.step()) {
+          val _item: StudyTask
+          val _tmpId: Int
+          _tmpId = _stmt.getLong(_columnIndexOfId).toInt()
+          val _tmpTitle: String
+          _tmpTitle = _stmt.getText(_columnIndexOfTitle)
+          val _tmpCourse: String
+          _tmpCourse = _stmt.getText(_columnIndexOfCourse)
+          val _tmpIsDone: Boolean
+          val _tmp: Int
+          _tmp = _stmt.getLong(_columnIndexOfIsDone).toInt()
+          _tmpIsDone = _tmp != 0
+          _item = StudyTask(_tmpId,_tmpTitle,_tmpCourse,_tmpIsDone)
+          _result.add(_item)
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun countUnfinished(): Int {
+    val _sql: String = "SELECT COUNT(*) FROM study_tasks WHERE is_done = 0"
+    return performSuspending(__db, true, false) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        val _result: Int
+        if (_stmt.step()) {
+          val _tmp: Int
+          _tmp = _stmt.getLong(0).toInt()
+          _result = _tmp
+        } else {
+          _result = 0
+        }
+        _result
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public override suspend fun deleteDone() {
+    val _sql: String = "DELETE FROM study_tasks WHERE is_done = 1"
+    return performSuspending(__db, false, true) { _connection ->
+      val _stmt: SQLiteStatement = _connection.prepare(_sql)
+      try {
+        _stmt.step()
+      } finally {
+        _stmt.close()
+      }
+    }
+  }
+
+  public companion object {
+    public fun getRequiredConverters(): List<KClass<*>> = emptyList()
+  }
+}
